@@ -1,4 +1,5 @@
 import logging
+import re
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 
@@ -32,6 +33,7 @@ logger = logging.getLogger(__name__)
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Options:
     extra_patterns: tuple[str, ...] = ()
+    sdh_patterns: tuple[re.Pattern[str], ...] = ()
     max_line_length: int = 50
 
 
@@ -40,7 +42,7 @@ type Factory = Callable[[Options], Processor]
 # insertion order is the default pipeline order
 PROCESSORS: dict[str, Factory] = {
     "Blacklist": lambda o: Blacklist.with_extra(*o.extra_patterns),
-    "SDH": lambda _: SDH(),
+    "SDH": lambda o: SDH(o.sdh_patterns),
     "Dialog": lambda _: Dialog(),
     "Error": lambda _: Error(),
     "LineLength": lambda o: LineLength(o.max_line_length),

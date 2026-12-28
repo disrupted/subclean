@@ -1,4 +1,5 @@
 import re
+from dataclasses import dataclass
 
 from subclean.processors.base import LineProcessor
 
@@ -58,8 +59,13 @@ def clean_hi(line: str) -> str:
     return clean_parentheses(_SPEAKER.sub(r"\1\5", line))
 
 
+@dataclass(frozen=True, slots=True)
 class SDH(LineProcessor):
+    patterns: tuple[re.Pattern[str], ...] = ()
+
     def process_line(self, line: str, /) -> str | None:
+        for pattern in self.patterns:
+            line = pattern.sub("", line)
         if is_hi(line) or has_unbalanced_brackets(line):
             return None
         return clean_hi(line) if contains_hi(line) else line

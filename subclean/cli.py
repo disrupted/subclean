@@ -1,5 +1,6 @@
 import argparse
 import logging
+import re
 import sys
 from collections.abc import Sequence
 from pathlib import Path
@@ -9,6 +10,13 @@ from subclean.formats import UnsupportedFormatError
 from subclean.processors import PROCESSORS, Options, Processor, build, run
 
 logger = logging.getLogger("subclean")
+
+
+def _sdh_regex(value: str) -> re.Pattern[str]:
+    try:
+        return re.compile(value)
+    except re.PatternError as e:
+        raise argparse.ArgumentTypeError(str(e)) from e
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
@@ -40,6 +48,14 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         action="append",
         default=[],
         help="additional blacklist regex, can be repeated",
+    )
+    parser.add_argument(
+        "--sdh-regex",
+        action="append",
+        type=_sdh_regex,
+        default=[],
+        metavar="REGEX",
+        help="remove matching text during SDH processing, can be repeated",
     )
     parser.add_argument(
         "--line-length",
@@ -75,7 +91,11 @@ def main(argv: Sequence[str] | None = None) -> None:
     )
     processors = build(
         args.processors,
-        Options(extra_patterns=tuple(args.regex), max_line_length=args.line_length),
+        Options(
+            extra_patterns=tuple(args.regex),
+            sdh_patterns=tuple(args.sdh_regex),
+            max_line_length=args.line_length,
+        ),
     )
     failed = False
     for path in args.files:
