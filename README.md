@@ -47,5 +47,9 @@ options:
 
 `--regex` drops entire matching lines. To remove only a sound label and keep
 the dialogue, use `subclean movie.srt --sdh-regex '~bell~\s*'`. This turns
-`~bell~ Hello!` into `Hello!`. The SDH processor applies these Python regular
-expressions in the order given, before its built-in rules.
+`~Bell~ Hello!` into `Hello!`. The SDH processor runs its built-in rules first,
+then applies the custom Python regular expressions in the order given,
+ignoring case.
+
+By default, the blacklist runs before SDH and drops lines that start or end
+with `*`, such as `*bell* Hello!`, even if `--sdh-regex` matches.

@@ -1,6 +1,7 @@
 import re
 from dataclasses import dataclass
 
+from subclean import text
 from subclean.processors.base import LineProcessor
 
 _SIMPLE_CHARS = re.compile(r"^[^a-hj-z.,;?!]*$")
@@ -64,8 +65,13 @@ class SDH(LineProcessor):
     patterns: tuple[re.Pattern[str], ...] = ()
 
     def process_line(self, line: str, /) -> str | None:
-        for pattern in self.patterns:
-            line = pattern.sub("", line)
         if is_hi(line) or has_unbalanced_brackets(line):
             return None
-        return clean_hi(line) if contains_hi(line) else line
+        if contains_hi(line):
+            line = clean_hi(line)
+        cleaned = line
+        for pattern in self.patterns:
+            cleaned = pattern.sub("", cleaned)
+        if cleaned != line and text.strip_tags(cleaned).strip() in {"-", "‐"}:
+            return None
+        return cleaned

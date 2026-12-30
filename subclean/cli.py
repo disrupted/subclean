@@ -14,7 +14,7 @@ logger = logging.getLogger("subclean")
 
 def _sdh_regex(value: str) -> re.Pattern[str]:
     try:
-        return re.compile(value)
+        return re.compile(value, re.IGNORECASE)
     except re.PatternError as e:
         raise argparse.ArgumentTypeError(str(e)) from e
 
