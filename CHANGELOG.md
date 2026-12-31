@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.7.3](https://github.com/disrupted/subclean/compare/v0.7.2...v0.7.3) (2026-12-31)
+
+
+### Bug Fixes
+
+* keep dialogue that looks like a speaker name ([#311](https://github.com/disrupted/subclean/issues/311)) ([4b0bcb6](https://github.com/disrupted/subclean/commit/4b0bcb610c17f10bca4b923691ff462bd8aa4ff3))
+* remove speaker names after any sound label ([#310](https://github.com/disrupted/subclean/issues/310)) ([78aa742](https://github.com/disrupted/subclean/commit/78aa74223c93540e868557627f6974255d5078a9))
+
 ## [0.7.2](https://github.com/disrupted/subclean/compare/v0.7.1...v0.7.2) (2026-12-31)
 
 
