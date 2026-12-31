@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.7.1](https://github.com/disrupted/subclean/compare/v0.7.0...v0.7.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* keep dialogue and censored words in lines with asterisks ([#304](https://github.com/disrupted/subclean/issues/304)) ([2f16b2c](https://github.com/disrupted/subclean/commit/2f16b2cc8aceb483dedd9947a835016b40be38fc))
+* remove overly broad blacklist patterns ([#305](https://github.com/disrupted/subclean/issues/305)) ([4f27a3d](https://github.com/disrupted/subclean/commit/4f27a3d2369a232623b56d8be552c7881266134f))
+
 ## [0.7.0](https://github.com/disrupted/subclean/compare/v0.6.0...v0.7.0) (2026-12-31)
 
 
