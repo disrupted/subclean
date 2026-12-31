@@ -5,7 +5,7 @@ contact www.OpenSubtitles.org today
 
 2
 00:01:15,000 --> 00:01:30,000
-<font color="#ffff00">Provided by username</font>
+<font color="#ffff00">Subtitles by username</font>
 https://awesomesite.xyz/subs
 
 3

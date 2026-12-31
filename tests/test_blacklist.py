@@ -10,11 +10,16 @@ from subclean.processors import Blacklist, run
     [
         "Advertise your product or brand here",
         "contact www.OpenSubtitles.org today",
-        "Provided by username",
+        "Subtitles by username",
+        "- Synced & corrected by username -",
+        "Sync and corrections by username",
+        "Captioned by",
+        "Media Access Group at WGBH",
+        "Untertitel: username",
+        "Show.S01E01.1080p.WEB-DL",
         "[http://example.com]",
         "http://foo.network",
         "Visit https://another-example.com",
-        "find more under subs.link",
         "twitter.com/username",
     ],
 )
@@ -22,8 +27,24 @@ def test_matches(line: str) -> None:
     assert Blacklist().matches(line)
 
 
-def test_keeps_regular_dialog() -> None:
-    assert not Blacklist().matches("I'll see you tomorrow.")
+@pytest.mark.parametrize(
+    "line",
+    [
+        "I'll see you tomorrow.",
+        "Did you turn on the subtitles?",
+        "provided by",
+        "The version by Hendrix is better.",
+        "ripped by sharks.",
+        "She works at amazon.com.",
+        "Hello.Come in.",
+        "I bought a new HDTV.",
+        "I work for Warner Bros.",
+        "What's the episode title?",
+        "Season 2 Episode 3",
+    ],
+)
+def test_keeps_regular_dialog(line: str) -> None:
+    assert not Blacklist().matches(line)
 
 
 def test_extra_patterns() -> None:
