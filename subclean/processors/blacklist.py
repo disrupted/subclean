@@ -6,7 +6,6 @@ from subclean.processors.base import LineProcessor
 
 PATTERNS: tuple[str, ...] = (
     r"^[-_–*:.]+$",
-    r"^\*|\*$",
     r"Addic7ed|Subscene|Podnapisi|Subtitles",
     r"Support us and become VIP member|remove all ads|Advertise your product or brand here|Hier könnte deine Werbung stehen",
     r"\b(rate this subtitle|Help other users to choose the best subtitles|Helfe anderen Usern die besten Untertitel auszuwählen)\b",

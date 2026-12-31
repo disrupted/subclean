@@ -104,9 +104,19 @@ def test_invalid_regex(option: str, capsys: pytest.CaptureFixture[str]) -> None:
         ("{\\an8}[bell]\nHello!", "{\\an8}Hello!"),
         ("<i>an ad\nHello!</i>", "<i>Hello!</i>"),
         ("AN AD", ""),
+        ("*bell* Hello!", "Hello!"),
+        ("Hello! *bell*", "Hello!"),
+        ("<i>*bell*: Hello!</i>", "<i>Hello!</i>"),
+        ("- *bell*\n- Hello!", "- Hello!"),
+        ("** Subs by foo **", ""),
+        ("***", ""),
+        ("What the f***", "What the f***"),
+        ("F*** you, you f***ing idiot!", "F*** you, you f***ing idiot!"),
+        ("Oh, s**t! That is b*******", "Oh, s**t! That is b*******"),
+        ("* Hello there", "* Hello there"),
     ],
 )
-def test_styles_survive_removed_text(tmp_path: Path, text: str, expected: str) -> None:
+def test_removed_text(tmp_path: Path, text: str, expected: str) -> None:
     source = tmp_path / "movie.srt"
     timing = "00:00:01,000 --> 00:00:02,000"
     source.write_text(f"1\n{timing}\n{text}\n\n")
