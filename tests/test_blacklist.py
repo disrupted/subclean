@@ -1,3 +1,5 @@
+import re
+
 import pytest
 
 from subclean.processors import Blacklist, run
@@ -8,7 +10,7 @@ from subclean.processors import Blacklist, run
     [
         "Advertise your product or brand here",
         "contact www.OpenSubtitles.org today",
-        '<font color="#ffff00">Provided by username</font>',
+        "Provided by username",
         "[http://example.com]",
         "http://foo.network",
         "Visit https://another-example.com",
@@ -25,8 +27,8 @@ def test_keeps_regular_dialog() -> None:
 
 
 def test_extra_patterns() -> None:
-    assert Blacklist.with_extra(r"\bfoo\b").matches("FOO bar")
-    assert not Blacklist().matches("FOO bar")
+    assert Blacklist((re.compile("foo"), re.compile("baz"))).matches("foo bar")
+    assert not Blacklist().matches("foo bar")
 
 
 def test_removes_ads(load) -> None:

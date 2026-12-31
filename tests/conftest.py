@@ -15,6 +15,10 @@ def parse_line(text: str) -> Line:
     return lines[0] if lines else Line()
 
 
+def texts(cue: Cue) -> list[str]:
+    return [line.text for line in cue.lines]
+
+
 @pytest.fixture
 def load():
     def _load(name: str) -> list[Cue]:

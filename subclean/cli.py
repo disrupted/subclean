@@ -12,7 +12,7 @@ from subclean.processors import PROCESSORS, Options, Processor, build, run
 logger = logging.getLogger("subclean")
 
 
-def _sdh_regex(value: str) -> re.Pattern[str]:
+def _regex(value: str) -> re.Pattern[str]:
     try:
         return re.compile(value, re.IGNORECASE)
     except re.PatternError as e:
@@ -44,15 +44,17 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         help=f"processors to run, in order (default: {' '.join(PROCESSORS)})",
     )
     parser.add_argument(
-        "--regex",
+        "--blacklist-regex",
         action="append",
+        type=_regex,
         default=[],
-        help="additional blacklist regex, can be repeated",
+        metavar="REGEX",
+        help="drop lines with matching text, can be repeated",
     )
     parser.add_argument(
         "--sdh-regex",
         action="append",
-        type=_sdh_regex,
+        type=_regex,
         default=[],
         metavar="REGEX",
         help="remove matching text during SDH processing, can be repeated",
@@ -92,7 +94,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     processors = build(
         args.processors,
         Options(
-            extra_patterns=tuple(args.regex),
+            blacklist_patterns=tuple(args.blacklist_regex),
             sdh_patterns=tuple(args.sdh_regex),
             max_line_length=args.line_length,
         ),

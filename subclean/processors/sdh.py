@@ -1,26 +1,26 @@
 import re
 from dataclasses import dataclass
 
-from subclean import text
+from subclean.line import Line
 from subclean.processors.base import LineProcessor
 
-_SIMPLE_CHARS = re.compile(r"^[^a-hj-z.,;?!]*$")
-_SIMPLE_MARKERS = re.compile(r"[A-Z]{2,}|(<i>)?♪+(</i>)?")
-_PARENTHESES_ONLY = re.compile(r"^([-‐\s<i>]+)?[(\[*][^)\]]+[)\]*</i>]+$")
+_SIMPLE_CHARS = re.compile(r"^[^a-z.,;?!]*$")
+_SIMPLE_MARKERS = re.compile(r"[A-Z]{2,}|♪+")
+_PARENTHESES_ONLY = re.compile(r"^[-‐\s]*[(\[*][^)\]]+[)\]*]+$")
 _MUSIC = re.compile(
     r"""
-    ^[-\ ♪<i>]*\s?
+    ^[-\ ♪]*\s?
     ([-‐a-z,]+\s)*
     \b(music(al)?|song|track)\b\s?
     (((play|swell)(s|ing)|intensifies|crescendo|sting)|(fades\ (in|out)))?\b
     (\s?over\s(headphones|speakers))?
-    [\s♪</i>]*$
+    [\s♪]*$
     |vocalizing
     """,
     re.VERBOSE,
 )
 _SPEAKER = re.compile(
-    r"^([-‐\s<i>]+)?((\b[-A-Za-z.']+\s?#?\d?){1,2}(?!\.)([\[(][\w\s]*[\])])?:(?!\w)|\[+.*[\]:]+)(</?i>)?\s*"
+    r"^([-‐\s]+)?((\b[-A-Za-z.']+\s?#?\d?){1,2}(?!\.)([\[(][\w\s]*[\])])?:(?!\w)|\[+.*[\]:]+)\s*"
 )
 _PARENTHESES = re.compile(r"[(\[*].*?[)\]*:]+")
 _BRACKETS = re.compile(r"[()\[\]]")
@@ -48,30 +48,24 @@ def has_unbalanced_brackets(line: str) -> bool:
     )
 
 
-def contains_hi(line: str) -> bool:
-    return bool(_SPEAKER.search(line) or _PARENTHESES.search(line))
+def clean_parentheses(line: Line) -> Line:
+    return line.sub(_PARENTHESES, "")
 
 
-def clean_parentheses(line: str) -> str:
-    return _PARENTHESES.sub("", line)
-
-
-def clean_hi(line: str) -> str:
-    return clean_parentheses(_SPEAKER.sub(r"\1\5", line))
+def clean_hi(line: Line) -> Line:
+    return clean_parentheses(line.sub(_SPEAKER, r"\1"))
 
 
 @dataclass(frozen=True, slots=True)
 class SDH(LineProcessor):
     patterns: tuple[re.Pattern[str], ...] = ()
 
-    def process_line(self, line: str, /) -> str | None:
-        if is_hi(line) or has_unbalanced_brackets(line):
+    def process_line(self, line: Line, /) -> Line | None:
+        if is_hi(line.text) or has_unbalanced_brackets(line.text):
             return None
-        if contains_hi(line):
-            line = clean_hi(line)
-        cleaned = line
+        cleaned = clean_hi(line)
         for pattern in self.patterns:
-            cleaned = pattern.sub("", cleaned)
-        if cleaned != line and text.strip_tags(cleaned).strip() in {"-", "‐"}:
+            cleaned = cleaned.sub(pattern, "")
+        if cleaned != line and cleaned.text.strip() in {"-", "‐"}:
             return None
         return cleaned
