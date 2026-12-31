@@ -1,7 +1,10 @@
+from datetime import timedelta
+
 import pytest
 
+from subclean.cue import Cue
 from subclean.formats import markup
-from subclean.processors import SDH, run, sdh
+from subclean.processors import PROCESSORS, SDH, Options, build, run, sdh
 from tests.conftest import parse_line, texts
 
 
@@ -123,3 +126,17 @@ def test_sdh(load) -> None:
     result = run(cues, [("SDH", SDH())])
     assert len(result) == 2
     assert texts(result[1]) == ["I got some time", "between 4:00 and 6:00."]
+
+
+@pytest.mark.parametrize("template", ["{}", "- {}", "<i>{}</i>"])
+@pytest.mark.parametrize("before", ["", "[sighs] ", "(sighs) ", "*sighs* ", "[a] (b) "])
+@pytest.mark.parametrize("name", ["", "JOHN: ", "MAN #2 [on TV]: "])
+@pytest.mark.parametrize("dialogue", ["No.", "What the f***", "It's 5:30 now."])
+@pytest.mark.parametrize("after", ["", " [sobs]", " (sobs)", " *sobs*"])
+def test_keeps_dialogue_between_labels(
+    template: str, before: str, name: str, dialogue: str, after: str
+) -> None:
+    line = parse_line(template.format(before + name + dialogue + after))
+    cue = Cue(timedelta(0), timedelta(1), (line,))
+    (result,) = run([cue], build(PROCESSORS, Options()))
+    assert markup.dump("", result.lines) == template.format(dialogue)
