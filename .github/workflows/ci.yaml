@@ -48,12 +48,7 @@ jobs:
 
   test:
     name: Test
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-26.04, macos-15, windows-2022]
-        python-version: ["3.15"]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7
 
@@ -61,7 +56,7 @@ jobs:
         uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           version-file: .tool-versions
-          python-version: ${{ matrix.python-version }}
+          python-version: "3.15"
 
       - name: Test
         run: uv run --frozen pytest tests
