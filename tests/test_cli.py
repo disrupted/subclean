@@ -83,7 +83,33 @@ def test_sdh_regex_requires_sdh_processor(tmp_path: Path) -> None:
     assert (tmp_path / "movie_clean.srt").read_text() == source.read_text()
 
 
-def test_invalid_sdh_regex(capsys: pytest.CaptureFixture[str]) -> None:
+@pytest.mark.parametrize("option", ["--blacklist-regex", "--sdh-regex"])
+def test_invalid_regex(option: str, capsys: pytest.CaptureFixture[str]) -> None:
     with pytest.raises(SystemExit, match="2"):
-        main(["movie.srt", "--sdh-regex", "["])
-    assert "argument --sdh-regex:" in capsys.readouterr().err
+        main(["movie.srt", option, "["])
+    assert f"argument {option}:" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("<i>[bell]\nHello!</i>", "<i>Hello!</i>"),
+        ("<i>- Hello!\n- [bell]</i>", "<i>- Hello!</i>"),
+        ("<i>- ~bell~\n- Hello!</i>", "<i>- Hello!</i>"),
+        ("<i>~bell~</i>\nHello!", "Hello!"),
+        ("<i>[bell] [tap]</i>\nHello!", "Hello!"),
+        ("Hello\n<i></i>\nthere!", "Hello there!"),
+        ("<i>\nHello\nthere!</i>", "<i>Hello there!</i>"),
+        ("- [bell] [tap]\n- Hello!", "- Hello!"),
+        ("{\\an8}[bell]\nHello!", "{\\an8}Hello!"),
+        ("<i>an ad\nHello!</i>", "<i>Hello!</i>"),
+        ("AN AD", ""),
+    ],
+)
+def test_styles_survive_removed_text(tmp_path: Path, text: str, expected: str) -> None:
+    source = tmp_path / "movie.srt"
+    timing = "00:00:01,000 --> 00:00:02,000"
+    source.write_text(f"1\n{timing}\n{text}\n\n")
+    main([str(source), "--sdh-regex", "~bell~", "--blacklist-regex", "^an ad$"])
+    output = (tmp_path / "movie_clean.srt").read_text()
+    assert output == (f"1\n{timing}\n{expected}\n\n" if expected else "")

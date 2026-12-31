@@ -1,8 +1,7 @@
 import re
-from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Self
 
+from subclean.line import Line
 from subclean.processors.base import LineProcessor
 
 PATTERNS: tuple[str, ...] = (
@@ -22,24 +21,15 @@ PATTERNS: tuple[str, ...] = (
     r"\b(WARNER BROS|Media Access Group|WGBH)\b",
 )
 
-
-def _compile(patterns: Iterable[str]) -> re.Pattern[str]:
-    return re.compile("|".join(f"(?:{p})" for p in patterns), re.IGNORECASE)
-
-
-DEFAULT_PATTERN = _compile(PATTERNS)
+DEFAULT_PATTERN = re.compile("|".join(f"(?:{p})" for p in PATTERNS), re.IGNORECASE)
 
 
 @dataclass(frozen=True, slots=True)
 class Blacklist(LineProcessor):
-    pattern: re.Pattern[str] = DEFAULT_PATTERN
+    patterns: tuple[re.Pattern[str], ...] = ()
 
-    @classmethod
-    def with_extra(cls, *patterns: str) -> Self:
-        return cls(_compile((*PATTERNS, *patterns)))
+    def matches(self, text: str) -> bool:
+        return any(p.search(text) for p in (DEFAULT_PATTERN, *self.patterns))
 
-    def matches(self, line: str) -> bool:
-        return self.pattern.search(line) is not None
-
-    def process_line(self, line: str, /) -> str | None:
-        return None if self.matches(line) else line
+    def process_line(self, line: Line, /) -> Line | None:
+        return None if self.matches(line.text) else line

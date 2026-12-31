@@ -26,7 +26,7 @@ $ subclean subtitle.srt
 ## Usage
 
 ```
-usage: subclean [-h] [-v] [-V] [-o OUTPUT | --overwrite] [--processors NAME [NAME ...]] [--regex REGEX] [--sdh-regex REGEX] [--line-length LINE_LENGTH] FILE [FILE ...]
+usage: subclean [-h] [-v] [-V] [-o OUTPUT | --overwrite] [--processors NAME [NAME ...]] [--blacklist-regex REGEX] [--sdh-regex REGEX] [--line-length LINE_LENGTH] FILE [FILE ...]
 
 positional arguments:
   FILE                  subtitle file to process
@@ -38,14 +38,15 @@ options:
   -o, --output OUTPUT   output file (single input only)
   --overwrite           overwrite input file
   --processors NAME [NAME ...]
-                        processors to run, in order (default: Blacklist SDH Dialog Error LineLength Style)
-  --regex REGEX         additional blacklist regex, can be repeated
+                        processors to run, in order (default: Blacklist SDH Dialog Error LineLength)
+  --blacklist-regex REGEX
+                        drop lines with matching text, can be repeated
   --sdh-regex REGEX     remove matching text during SDH processing, can be repeated
   --line-length LINE_LENGTH
                         maximum length when merging short lines (default: 50)
 ```
 
-`--regex` drops entire matching lines. To remove only a sound label and keep
+`--blacklist-regex` drops entire matching lines. To remove only a sound label and keep
 the dialogue, use `subclean movie.srt --sdh-regex '~bell~\s*'`. This turns
 `~Bell~ Hello!` into `Hello!`. The SDH processor runs its built-in rules first,
 then applies the custom Python regular expressions in the order given,

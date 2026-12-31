@@ -3,6 +3,7 @@ from collections.abc import Sequence
 from datetime import timedelta
 
 from subclean.cue import Cue
+from subclean.formats import markup
 
 _TIMESTAMP = r"(\d+):(\d{2}):(\d{2})[,.](\d{3})"
 _TIMING = re.compile(rf"{_TIMESTAMP}\s*-->\s*{_TIMESTAMP}")
@@ -33,7 +34,8 @@ class SrtFormat:
 
         def flush() -> None:
             if timing is not None:
-                cues.append(Cue(*timing, tuple(lines)))
+                codes, styled = markup.parse("\n".join(lines))
+                cues.append(Cue(*timing, styled, codes))
 
         rows = [row.strip() for row in text.splitlines()]
         for i, row in enumerate(rows):
@@ -51,7 +53,7 @@ class SrtFormat:
 
     def dump(self, cues: Sequence[Cue], /) -> str:
         return "".join(
-            f"{index}\n{_timestamp(cue.start)} --> {_timestamp(cue.end)}\n{cue.text}\n\n"
+            f"{index}\n{_timestamp(cue.start)} --> {_timestamp(cue.end)}\n{markup.dump(cue.codes, cue.lines)}\n\n"
             for index, cue in enumerate(cues, start=1)
         )
 

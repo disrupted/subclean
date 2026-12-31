@@ -1,6 +1,8 @@
 import pytest
 
+from subclean.formats import markup
 from subclean.processors import SDH, run, sdh
+from tests.conftest import parse_line, texts
 
 
 @pytest.mark.parametrize(
@@ -27,33 +29,21 @@ def test_is_hi(line: str, expected: bool) -> None:
 @pytest.mark.parametrize(
     ("line", "expected"),
     [
-        ("that's for you. [sighs]", True),
-        ("‐TEACHER: blabla...", True),
-        ("[Laura] sentence", True),
-        ("<i>[Laura]</i> <i>sentence</i>", True),
-        ("- CHRISTOPHER:<i> Hello?</i>", True),
-        ("9:17 a.m., to be specific,", False),
-        ("between 4:00 and 6:00.", False),
-        ("I got some time between 4:00 and 6:00.", False),
-    ],
-)
-def test_contains_hi(line: str, expected: bool) -> None:
-    assert sdh.contains_hi(line) is expected
-
-
-@pytest.mark.parametrize(
-    ("line", "expected"),
-    [
         ("that's for you. [sighs]", "that's for you. "),
         ("‐TEACHER: blabla...", "‐blabla..."),
         ("[Laura] sentence", "sentence"),
-        ("<i>[Laura]</i> <i>sentence</i>", "<i></i><i>sentence</i>"),
+        ("<i>[Laura]</i> <i>sentence</i>", "<i>sentence</i>"),
         ("- CHRISTOPHER:<i> Hello?</i>", "- <i>Hello?</i>"),
         ("9:17 a.m., to be specific,", "9:17 a.m., to be specific,"),
+        ("between 4:00 and 6:00.", "between 4:00 and 6:00."),
+        (
+            "I got some time between 4:00 and 6:00.",
+            "I got some time between 4:00 and 6:00.",
+        ),
     ],
 )
 def test_clean_hi(line: str, expected: str) -> None:
-    assert sdh.clean_hi(line) == expected
+    assert markup.dump_line(sdh.clean_hi(parse_line(line))) == expected
 
 
 @pytest.mark.parametrize(
@@ -71,7 +61,7 @@ def test_clean_hi(line: str, expected: str) -> None:
     ],
 )
 def test_clean_parentheses(line: str, expected: str) -> None:
-    assert sdh.clean_parentheses(line) == expected
+    assert sdh.clean_parentheses(parse_line(line)).text == expected
 
 
 @pytest.mark.parametrize("line", ["♪", "- ♪ ♪"])
@@ -113,9 +103,9 @@ def test_is_parentheses(line: str, expected: bool) -> None:
         "♪ dramatic musical sting ♪",
         "♪ uneasy musical crescendo ♪",
         "♪ up‐tempo percussive music playing ♪",
-        "<i>quiet, eerie music </i>",
-        "<i>droning music fades in </i>",
-        "<i>women vocalizing eerily </i>",
+        "quiet, eerie music ",
+        "droning music fades in ",
+        "women vocalizing eerily ",
         "suspenseful, percussive music",
     ],
 )
@@ -132,4 +122,4 @@ def test_sdh(load) -> None:
     assert len(cues) == 4
     result = run(cues, [("SDH", SDH())])
     assert len(result) == 2
-    assert result[1].lines == ("I got some time", "between 4:00 and 6:00.")
+    assert texts(result[1]) == ["I got some time", "between 4:00 and 6:00."]

@@ -3435,7 +3435,7 @@ and me.
 
 806
 00:46:47,291 --> 00:46:49,208
-<i>...and watched the</i> Eurovision<i> song contest</i>
+<i>...and watched the</i> Eurovision <i>song contest</i>
 
 807
 00:46:49,291 --> 00:46:50,541
