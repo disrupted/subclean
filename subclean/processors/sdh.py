@@ -22,7 +22,7 @@ _MUSIC = re.compile(
 _SPEAKER = re.compile(
     r"^([-‐\s]+)?((\b[-A-Za-z.']+\s?#?\d?){1,2}(?!\.)([\[(][\w\s]*[\])])?:(?!\w)|\[+.*[\]:]+)\s*"
 )
-_PARENTHESES = re.compile(r"[(\[*].*?[)\]*:]+")
+_PARENTHESES = re.compile(r"[(\[].*?[)\]:]+|(?<![\w*])\*[^*]+\*:?(?![\w*])")
 _BRACKETS = re.compile(r"[()\[\]]")
 
 
