@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.2](https://github.com/disrupted/subclean/compare/v0.7.1...v0.7.2) (2026-12-31)
+
+
+### Bug Fixes
+
+* keep dialogue between sound labels ([#308](https://github.com/disrupted/subclean/issues/308)) ([e68064f](https://github.com/disrupted/subclean/commit/e68064f98e9ba93e1d6458392089da862cc3d907))
+
 ## [0.7.1](https://github.com/disrupted/subclean/compare/v0.7.0...v0.7.1) (2026-12-31)
 
 
