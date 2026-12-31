@@ -114,6 +114,13 @@ def test_invalid_regex(option: str, capsys: pytest.CaptureFixture[str]) -> None:
         ("F*** you, you f***ing idiot!", "F*** you, you f***ing idiot!"),
         ("Oh, s**t! That is b*******", "Oh, s**t! That is b*******"),
         ("* Hello there", "* Hello there"),
+        ("*sighs* I know. *laughs*", "I know."),
+        ("*bell* What the f***", "What the f***"),
+        ("[sighs] I know. [laughs]", "I know."),
+        ("- [sighs] No [sobs] yes [laughs]", "- No yes"),
+        ("<i>[sighs] No</i> [sobs]", "<i>No</i>"),
+        ("[sighs] JOHN: No [sobs]", "No"),
+        ("[man]: It's 5:30 now. [sighs]", "It's 5:30 now."),
     ],
 )
 def test_removed_text(tmp_path: Path, text: str, expected: str) -> None:

@@ -6,7 +6,7 @@ from subclean.processors.base import LineProcessor
 
 _SIMPLE_CHARS = re.compile(r"^[^a-z.,;?!]*$")
 _SIMPLE_MARKERS = re.compile(r"[A-Z]{2,}|♪+")
-_PARENTHESES_ONLY = re.compile(r"^[-‐\s]*[(\[*][^)\]]+[)\]*]+$")
+_PARENTHESES_ONLY = re.compile(r"^[-‐\s]*([(\[][^)\]]+[)\]*]+|\*+[^*]+\*+)$")
 _MUSIC = re.compile(
     r"""
     ^[-\ ♪]*\s?
@@ -19,9 +19,9 @@ _MUSIC = re.compile(
     """,
     re.VERBOSE,
 )
-_SPEAKER = re.compile(
-    r"^([-‐\s]+)?((\b[-A-Za-z.']+\s?#?\d?){1,2}(?!\.)([\[(][\w\s]*[\])])?:(?!\w)|\[+.*[\]:]+)\s*"
-)
+_NAME = r"(\b[-A-Za-z.']+\s?#?\d?){1,2}(?!\.)([\[(][\w\s]*[\])])?:(?!\w)\s*"
+_LABEL = r"\[([^\[\]]|\[[^\[\]]*\])*\]:*\s*"
+_SPEAKER = re.compile(rf"^([-‐\s]+)?(({_LABEL})+({_NAME})?|{_NAME})")
 _PARENTHESES = re.compile(r"[(\[].*?[)\]:]+|(?<![\w*])\*[^*]+\*:?(?![\w*])")
 _BRACKETS = re.compile(r"[()\[\]]")
 
