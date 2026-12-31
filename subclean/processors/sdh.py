@@ -19,7 +19,10 @@ _MUSIC = re.compile(
     """,
     re.VERBOSE,
 )
-_NAME = r"(\b[-A-Za-z.']+\s?#?\d?){1,2}(?!\.)(\s?[\[(][\w\s]*[\])])?:(?!\w)\s*"
+_NAME_END = r"(?!\.)(\s?[\[(][\w\s]*[\])])?:(?!\w)"
+_CAPS_NAME = rf"(\b[-A-Z.']+\s?#?\d?){{1,2}}{_NAME_END}"
+_TITLE_NAME = rf"(\b[A-Z][-A-Za-z.']*\s?#?\d?){{1,2}}{_NAME_END}(?!\W*[a-zß-ÿ])"
+_NAME = rf"({_CAPS_NAME}|{_TITLE_NAME})\s*"
 _LABEL = r"(\[([^\[\]]|\[[^\[\]]*\])*\]|\([^()]*\)|\*[^*]+\*(?![\w*])):*\s*"
 _SPEAKER = re.compile(rf"^([-‐\s]+)?(({_LABEL})+({_NAME})?|{_NAME})")
 _PARENTHESES = re.compile(r"[(\[].*?[)\]:]+|(?<![\w*])\*[^*]+\*:?(?![\w*])")
